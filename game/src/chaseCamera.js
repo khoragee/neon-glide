@@ -7,8 +7,11 @@ export function createChaseCamera() {
 
 export function updateChaseCamera(cam, s, groundAt, dt, rng, snap = false) {
   const flatUp = [0, 1, 0];
-  const upBlend = normalize(mix3(flatUp, s.u, 0.35));
-  let target = addScaled(addScaled(s.pos, s.f, -cam.distance), upBlend, cam.height);
+  // Lean with the aircraft only while it is upright, so loops and rolls never swing the camera under it.
+  const upBlend = s.u[1] > 0.2 ? normalize(mix3(flatUp, s.u, 0.3)) : flatUp;
+  // Follow the nose, but flatten it a little so steep climbs and dives keep the horizon in view.
+  const back = normalize(mix3(s.f, normalize([s.f[0], 0, s.f[2]]), Math.abs(s.f[1]) > 0.95 ? 0 : 0.25));
+  const target = addScaled(addScaled(s.pos, back, -cam.distance), upBlend, cam.height);
   const look = addScaled(addScaled(s.pos, s.f, 30), s.u, 1.5);
   if (!cam.pos || snap) {
     cam.pos = target;
@@ -16,7 +19,7 @@ export function updateChaseCamera(cam, s, groundAt, dt, rng, snap = false) {
   }
   cam.pos = mix3(cam.pos, target, damp(6, dt));
   cam.look = mix3(cam.look, look, damp(12, dt));
-  cam.up = normalize(mix3(cam.up, normalize(mix3(flatUp, s.u, 0.3)), damp(5, dt)));
+  cam.up = normalize(mix3(cam.up, s.u[1] > 0.2 ? normalize(mix3(flatUp, s.u, 0.3)) : flatUp, damp(5, dt)));
   // Keep the camera, and the line from it to the aircraft, above the ground.
   for (let i = 0; i <= 4; i++) {
     const p = mix3(cam.pos, s.pos, i / 5);
