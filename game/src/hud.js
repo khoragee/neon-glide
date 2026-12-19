@@ -232,6 +232,46 @@ function landingDisplay(ctx, W, H, gs, info) {
 }
 
 // Flight-path marker: a small circle with wings and a tail showing where the velocity vector points.
+// Radial light streaks from the screen centre: the feel of speed, strongest when boosting.
+// Each streak has a fixed angle; t (in beats) slides it outward so they pulse with the music.
+function speedStreaks(ctx, W, H, k, t) {
+  const cx = W / 2, cy = H * 0.44;
+  const reach = Math.hypot(W, H) * 0.6;
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 46; i++) {
+    const a = i * 2.39996 + 0.7; // golden angle spreads them evenly without a pattern
+    const lane = (i * 0.618034) % 1;
+    const f = (lane + t * 0.9) % 1;
+    const r0 = reach * (0.28 + f * 0.62);
+    const len = reach * (0.06 + 0.14 * k) * (0.5 + lane);
+    const ca = Math.cos(a), sa = Math.sin(a);
+    ctx.globalAlpha = k * 0.55 * Math.sin(f * Math.PI);
+    ctx.strokeStyle = i % 3 === 0 ? CSS.magenta : CSS.cyan;
+    ctx.lineWidth = 1 + lane * 1.6 * k;
+    ctx.beginPath();
+    ctx.moveTo(cx + ca * r0, cy + sa * r0 * 0.62);
+    ctx.lineTo(cx + ca * (r0 + len), cy + sa * (r0 + len) * 0.62);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Expanding ring on the screen after flying through a ring; a perfect pass draws it twice as wide.
+function shockwave(ctx, W, H, sh) {
+  const p = clamp(sh.t / 0.6, 0, 1);
+  const r = (sh.big ? 120 : 70) + p * (sh.big ? 520 : 320);
+  ctx.save();
+  ctx.globalAlpha = (1 - p) * (sh.big ? 0.9 : 0.6);
+  ctx.strokeStyle = sh.color;
+  glow(ctx, sh.color, 18);
+  ctx.lineWidth = (sh.big ? 10 : 6) * (1 - p) + 1;
+  ctx.beginPath();
+  ctx.ellipse(W / 2, H * 0.44, r, r * 0.7, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function flightPathMarker(ctx, x, y) {
   ctx.save();
   glow(ctx, CSS.lime, 10);
@@ -253,6 +293,9 @@ export function createHud(canvas) {
   function draw(h, W, H) {
     if (!h) return;
     ctx.lineJoin = 'round';
+    // Drawn first so the instruments sit on top of the streaks and shockwave.
+    if (h.rush > 0.05) speedStreaks(ctx, W, H, h.rush, h.beatIndex + h.phase);
+    if (h.shock) shockwave(ctx, W, H, h.shock);
     headingTape(ctx, W, h.heading);
 
     const midY = H * 0.42;

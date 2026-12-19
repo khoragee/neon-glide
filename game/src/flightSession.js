@@ -131,6 +131,7 @@ function handleRingEvents(run, events, deps) {
       run.score += 100 + 50 * run.combo;
       const col = g.kind === 'fuel' ? PALETTE.amber : g.kind === 'gate' ? PALETTE.cyan : g.kind === 'checkpoint' ? PALETTE.lime : PALETTE.cyan;
       ringBurst(deps.particles, g, col, deps.rng);
+      run.shock = { t: 0, color: g.perfect ? CSS.magenta : g.fuel ? CSS.amber : CSS.cyan, big: !!g.perfect };
       deps.audio.ring();
       if (g.fuel) {
         run.s.fuel = Math.min(run.s.fuelMax, run.s.fuel + (run.m.fuelRing || 20));
@@ -239,6 +240,7 @@ export function stepSession(run, controls, actions, deps, dt) {
   for (const p of run.popups) p.life -= dt;
   run.popups = run.popups.filter((p) => p.life > 0);
   run.shake = Math.max(0, run.shake - dt * 2.5);
+  if (run.shock && (run.shock.t += dt) > 0.6) run.shock = null;
   updateHazards(run.hazards, deps.beat.now());
   for (const g of run.rings) if (g.kind === 'gate') g.spin = deps.beat.now() * g.spinRate;
 

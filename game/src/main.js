@@ -251,6 +251,9 @@ function hudData(viewProj, W, H) {
     time: game.frozen ? 0 : beat.now(), popups: run.popups, nextRing: run.crashed ? null : nextRing,
     landing: showLanding ? gs : null, landingInfo: { name: run.runway.name, vs: s.vel[1], rwyHdg: run.runway.heading },
     flightPath,
+    // 0..1: how hard the speed streaks draw. Boost glow, or simply flying fast.
+    rush: run.crashed || run.rollout ? 0 : Math.max(s.boostGlow, Math.min(1, Math.max(0, (speedOf(s) * KT - 185) / 90))),
+    shock: run.shock,
   };
 }
 

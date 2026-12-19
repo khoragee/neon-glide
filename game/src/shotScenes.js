@@ -47,6 +47,9 @@ export function setupShot(id, ctx) {
     run.popups.length = 0;
     popup(run, 'PERFECT x4', CSS.magenta, 40, 1.3);
     run.popups[0].life = 1.2;
+    // Just after the perfect boost: streaks at full rush and the pass shockwave mid-flight.
+    run.s.boostGlow = 0.85;
+    run.shock = { t: 0.16, color: CSS.magenta, big: true };
   } else if (id === 2) {
     ctx.startMission(0, true);
     const run = game.run;
