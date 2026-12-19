@@ -104,11 +104,12 @@ function attitude(ctx, cx, cy, r, pitch, bank) {
   ctx.translate(cx, cy);
   ctx.rotate((-bank * Math.PI) / 180);
   const pp = r / 30; // pixels per degree of pitch
-  const off = pitch * pp;
+  // Clamp the horizon to the dial's edge so a steep climb or dive still shows which half is sky.
+  const off = clamp(pitch * pp, -r * 0.92, r * 0.92);
   ctx.fillStyle = 'rgba(41,120,255,0.28)';
-  ctx.fillRect(-r * 2, -r * 3 + off, r * 4, r * 3);
+  ctx.fillRect(-r * 2, -r * 4 + off, r * 4, r * 4);
   ctx.fillStyle = 'rgba(255,43,214,0.22)';
-  ctx.fillRect(-r * 2, off, r * 4, r * 3);
+  ctx.fillRect(-r * 2, off, r * 4, r * 4);
   glow(ctx, CSS.cyan, 8);
   ctx.strokeStyle = CSS.cyan;
   ctx.lineWidth = 2;
@@ -230,6 +231,21 @@ function landingDisplay(ctx, W, H, gs, info) {
   text(ctx, `HDG ${String(Math.round(info.rwyHdg)).padStart(3, '0')}`, x + w - 10, ly + 24, 13, CSS.white, 'right', 700);
 }
 
+// Flight-path marker: a small circle with wings and a tail showing where the velocity vector points.
+function flightPathMarker(ctx, x, y) {
+  ctx.save();
+  glow(ctx, CSS.lime, 10);
+  ctx.strokeStyle = CSS.lime;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x, y, 7, 0, Math.PI * 2);
+  ctx.moveTo(x - 7, y); ctx.lineTo(x - 20, y);
+  ctx.moveTo(x + 7, y); ctx.lineTo(x + 20, y);
+  ctx.moveTo(x, y - 7); ctx.lineTo(x, y - 15);
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function createHud(canvas) {
   const ctx = canvas.getContext('2d');
 
@@ -302,6 +318,7 @@ export function createHud(canvas) {
         text(ctx, `${Math.round(h.nextRing.dist)} m`, sx, sy + s * 2 + 14, 12, CSS.magenta, 'center', 800);
       }
     }
+    if (h.flightPath) flightPathMarker(ctx, h.flightPath.sx, h.flightPath.sy);
     // Centre popups: PERFECT / GOOD / MISS.
     for (const p of h.popups) {
       const a = clamp(p.life / p.max, 0, 1);

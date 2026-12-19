@@ -222,6 +222,13 @@ function hudData(viewProj, W, H) {
     if (c[3] < 0) { sx = W - sx; sy = H - sy; }
     nextRing = { sx, sy, onScreen, dist: length(sub(next.pos, s.pos)) };
   }
+  // Flight-path marker: where the aircraft is actually going, 400 m down its velocity vector.
+  let flightPath = null;
+  const sp = speedOf(s);
+  if (sp > 5 && !run.crashed && !run.rollout) {
+    const ahead = transformPoint(viewProj, [s.pos[0] + (s.vel[0] / sp) * 400, s.pos[1] + (s.vel[1] / sp) * 400, s.pos[2] + (s.vel[2] / sp) * 400]);
+    if (ahead[3] > 0) flightPath = { sx: (ahead[0] * 0.5 + 0.5) * W, sy: (1 - (ahead[1] * 0.5 + 0.5)) * H };
+  }
   const gs = glideSlopeError(run.runway, s.pos);
   let hdgErr = Math.abs(headingDeg(s) - run.runway.heading);
   if (hdgErr > 180) hdgErr = 360 - hdgErr;
@@ -243,6 +250,7 @@ function hudData(viewProj, W, H) {
     beatIndex: beat.beatIndex(), phase: beat.phase(), pulse: beat.pulse(), inZone: !!ringInZone(run.rings, s.pos),
     time: game.frozen ? 0 : beat.now(), popups: run.popups, nextRing: run.crashed ? null : nextRing,
     landing: showLanding ? gs : null, landingInfo: { name: run.runway.name, vs: s.vel[1], rwyHdg: run.runway.heading },
+    flightPath,
   };
 }
 

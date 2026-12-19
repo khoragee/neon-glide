@@ -262,6 +262,20 @@ export function stepSession(run, controls, actions, deps, dt) {
     run.stallCd = 0.35;
     deps.audio.stall();
   }
+  warnLowFuel(run, deps);
+}
+
+// One warning at a quarter tank and one at a tenth, so a thin tank becomes a decision, not a surprise.
+function warnLowFuel(run, deps) {
+  const frac = run.s.fuel / run.s.fuelMax;
+  const level = frac < 0.1 ? 2 : frac < 0.25 ? 1 : 0;
+  if (level > (run.fuelWarned || 0)) {
+    run.fuelWarned = level;
+    popup(run, level === 2 ? 'FUEL CRITICAL · THROTTLE BACK' : 'LOW FUEL', level === 2 ? CSS.red : CSS.amber, 26, 1.8);
+    deps.audio.stall();
+  } else if (level < (run.fuelWarned || 0)) {
+    run.fuelWarned = level; // refuelled: warn again next time it runs low
+  }
 }
 
 export function resultsOf(run) {
