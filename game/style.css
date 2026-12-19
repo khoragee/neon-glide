@@ -1,0 +1,47 @@
+:root {
+  --cyan: #29f3ff;
+  --magenta: #ff2bd6;
+  --amber: #ffb02e;
+  --lime: #7dff6a;
+  --red: #ff3b4e;
+  --ink: #f4f2ff;
+  --panel: rgba(8, 6, 28, 0.72);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #05061c; color: var(--ink);
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+#hud { pointer-events: none; }
+.screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; background: radial-gradient(ellipse at center, rgba(20, 8, 50, 0.55), rgba(5, 6, 28, 0.85)); }
+.hidden { display: none; }
+.logo { font-size: 92px; margin: 0; letter-spacing: 10px; font-weight: 900; color: var(--cyan);
+  text-shadow: 0 0 12px var(--cyan), 0 0 40px rgba(41, 243, 255, 0.6); }
+.logo span { color: var(--magenta); margin-left: 24px; text-shadow: 0 0 12px var(--magenta), 0 0 40px rgba(255, 43, 214, 0.6); }
+.sub { font-size: 18px; opacity: 0.85; margin: 8px 0 28px; }
+.cards { display: flex; gap: 20px; }
+.card { width: 270px; padding: 18px; background: var(--panel); border: 2px solid var(--cyan); border-radius: 10px; cursor: pointer;
+  box-shadow: 0 0 18px rgba(41, 243, 255, 0.35), inset 0 0 18px rgba(41, 243, 255, 0.12); transition: transform 0.15s; text-align: left; }
+.card:hover { transform: translateY(-4px); border-color: var(--magenta); box-shadow: 0 0 26px rgba(255, 43, 214, 0.5); }
+.card .num { color: var(--amber); font-weight: 900; font-size: 14px; }
+.card h3 { margin: 4px 0 8px; color: var(--magenta); font-size: 22px; letter-spacing: 2px; text-shadow: 0 0 10px var(--magenta); }
+.card p { margin: 0; font-size: 14px; line-height: 1.4; }
+.card .best { margin-top: 10px; color: var(--cyan); font-size: 13px; font-weight: 700; }
+.controls { margin-top: 26px; display: grid; grid-template-columns: repeat(3, auto); gap: 6px 28px; font-size: 14px; opacity: 0.9; text-align: left; }
+.controls b, .hint b, .screen p b { color: var(--amber); }
+.hint { margin-top: 18px; opacity: 0.8; }
+h2 { font-size: 64px; margin: 0 0 12px; letter-spacing: 6px; color: var(--cyan); text-shadow: 0 0 18px var(--cyan); }
+h2.bad { color: var(--red); text-shadow: 0 0 18px var(--red); font-size: 46px; }
+#results { background: rgba(5, 6, 28, 0.45); }
+.resultsPanel { background: var(--panel); border: 2px solid var(--magenta); border-radius: 14px; padding: 26px 40px 18px;
+  box-shadow: 0 0 40px rgba(255, 43, 214, 0.45), inset 0 0 30px rgba(255, 43, 214, 0.12); min-width: 620px; }
+.resHead { display: flex; justify-content: space-between; font-weight: 900; letter-spacing: 3px; color: var(--magenta);
+  text-shadow: 0 0 10px var(--magenta); font-size: 22px; gap: 40px; }
+.resHead span:last-child { color: var(--lime); text-shadow: 0 0 10px var(--lime); }
+.resBody { display: flex; align-items: center; gap: 40px; margin: 18px 0; }
+.grade { font-size: 170px; font-weight: 900; line-height: 1; color: var(--amber); width: 190px;
+  text-shadow: 0 0 20px var(--amber), 0 0 60px rgba(255, 176, 46, 0.7); }
+#resTable { font-size: 19px; border-collapse: collapse; text-align: left; }
+#resTable td { padding: 5px 14px; }
+#resTable td:first-child { opacity: 0.8; }
+#resTable td:last-child { color: var(--cyan); font-weight: 800; text-align: right; text-shadow: 0 0 8px var(--cyan); }

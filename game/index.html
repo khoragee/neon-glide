@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Glide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+
+<section id="title" class="screen">
+  <h1 class="logo">NEON<span>GLIDE</span></h1>
+  <p class="sub">A rhythm flight through a glowing canyon. Every sortie ends on a lit runway.</p>
+  <div id="missionCards" class="cards"></div>
+  <div class="controls">
+    <div><b>W / S</b> or mouse Y: pitch (W dives)</div>
+    <div><b>A / D</b> or mouse X: roll</div>
+    <div><b>Q / E</b>: yaw</div>
+    <div><b>Shift / Ctrl</b>: throttle up / down</div>
+    <div><b>Space</b> or click: boost (on the beat inside a ring = PERFECT)</div>
+    <div><b>R</b>: restart at last checkpoint &nbsp; <b>P / Esc</b>: pause</div>
+  </div>
+  <p class="hint">Press <b>1</b>, <b>2</b> or <b>3</b>, or click a mission. Click the view to steer with the mouse.</p>
+</section>
+
+<section id="pause" class="screen hidden">
+  <h2>PAUSED</h2>
+  <p><b>P</b> resume &nbsp;·&nbsp; <b>R</b> last checkpoint &nbsp;·&nbsp; <b>Enter</b> mission select</p>
+</section>
+
+<section id="crash" class="screen hidden">
+  <h2 class="bad" id="crashText">CRASHED</h2>
+  <p><b>R</b> retry from checkpoint &nbsp;·&nbsp; <b>Enter</b> mission select</p>
+</section>
+
+<section id="results" class="screen hidden">
+  <div class="resultsPanel">
+    <div class="resHead"><span id="resMission">PULSE RUN</span><span>MISSION COMPLETE</span></div>
+    <div class="resBody">
+      <div class="grade" id="resGrade">S</div>
+      <table id="resTable"></table>
+    </div>
+    <p><b>R</b> fly again &nbsp;·&nbsp; <b>Enter</b> mission select</p>
+  </div>
+</section>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
